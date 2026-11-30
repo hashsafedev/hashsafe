@@ -1,11 +1,11 @@
 profile:
 - handle: @tryhashsafe
 - name: Hashsafe
-- bio: Rumors say AI cracked RSA. Your wallet is one curve key. I built a vault for your HYPE behind a key made of hashes instead.
+- bio: Rumors say AI cracked RSA. Your wallet is one curve key. I built a vault for your HYPE behind a key made of hashes. Open source, MIT.
 - website: https://hashsafe.fun
 - pfp: The frosted glass hash chains on black (pfp.png)
 - banner: Pick one of the 5 below; each is mocked under the pfp
-- note: Every post is written as the dev, first person. The CA goes in the launch post caption only, never in the article or on an image.
+- note: Every post is written as the dev, first person. The code is public under MIT at github.com/hashsafedev/hashsafe. The CA goes in the launch post caption only, never in the article or on an image.
 
 # Launch
 ## Launch post (trailer.mp4): when the coin goes live, pinned
@@ -15,7 +15,7 @@ Your HYPE sits behind one curve key. If RSA can fall, curve keys could be next.
 
 So I built the protection I wanted for myself: a vault with no curve key at all. Just a key made of hashes that only you hold.
 
-It's live on Elysium mainnet.
+It's live on Elysium mainnet, and it's open source.
 
 hashsafe.fun
 
@@ -75,11 +75,12 @@ A Hashsafe vault: only hashes. There's no curve in it to work backwards.
 
 hashsafe.fun
 
-## The contract (gif-chains.png)
-The Hashsafe contract is live on Elysium mainnet and its source is verified on the explorer.
+## Open source (gif-chains.png)
+Hashsafe is open source, MIT. Don't trust me, read it.
 
-No admin key, no upgrade, no fee. Nobody can change it or touch a vault, me included.
+The contract is live on Elysium mainnet and its source is verified on the explorer, an exact match on Sourcify. No admin key, no upgrade, no fee. Nobody can change it or touch a vault, me included.
 
-Every address is on the docs page.
+The repo has the tests too: the reference signatures checked byte for byte, and every forgery I threw at it rejected.
 
+github.com/hashsafedev/hashsafe
 hashsafe.fun

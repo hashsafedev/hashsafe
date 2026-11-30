@@ -8,7 +8,7 @@ I didn't laugh this one off. The question I kept asking myself was simple: if it
 
 Every wallet on Elysium is one curve key. It's the same kind of key Bitcoin, Ethereum and Solana use. RSA and curve keys fall to the same kind of math, so if one can go, the other could be next.
 
-So I built the protection I wanted for myself. Hashsafe is a vault for your HYPE on Elysium with no curve key in it at all. Just a key made of hashes that only you hold.
+So I built the protection I wanted for myself. Hashsafe is a vault for your HYPE on Elysium with no curve key in it at all. Just a key made of hashes that only you hold. It's open source, MIT.
 
 > Your wallet is one curve key. A Hashsafe vault has none, just a key made of hashes.
 
@@ -84,6 +84,7 @@ Holding the coin gives you nothing inside the app. Buy it because you like the i
 
 - **The contract on Elysium mainnet:** [0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6](https://elysium.kinetiq.xyz/address/0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6)
 - **Verified source:** the code on the explorer matches what's on chain, and Sourcify confirms an [exact match](https://repo.sourcify.dev/99901/0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6).
+- **The code is open source, MIT:** [github.com/hashsafedev/hashsafe](https://github.com/hashsafedev/hashsafe). Don't trust me, read it.
 - **No admin, no upgrade, no fee:** read the contract. There's no owner and no function that moves a vault's HYPE without its key.
 - **A real mainnet deposit:** [see it on the explorer](https://elysium.kinetiq.xyz/tx/0x4443c932bc5eee75a4b155252a44173bb0b1ee8bc85b410f3b800f6e323e4220)
 - **A real mainnet withdrawal, signed with hashes:** [see it on the explorer](https://elysium.kinetiq.xyz/tx/0x93382ba06d7b58935e23441ec28f2fa13409d5fd39e32651e97f67ba0382fc5b)

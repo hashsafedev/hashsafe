@@ -1,1 +1,16 @@
-{"name":"Hashsafe","wordmark":"hashsafe","ticker":"HASH","x_handle":"tryhashsafe","ca":null,"contract":"0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6","contract_block":13778493,"testnet_contract":null,"verified":true,"repo_url":null,"domain":"hashsafe.fun","chain_id":99901,"sourcify_url":"https://repo.sourcify.dev/99901/0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6","deploy_tx":"0xc7e74bc1f3c72f7c8a670f0acd243896ee5de76e94c77c76568be1c76805b26c"}
+{
+ "name": "Hashsafe",
+ "wordmark": "hashsafe",
+ "ticker": "HASH",
+ "x_handle": "tryhashsafe",
+ "ca": null,
+ "contract": "0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6",
+ "contract_block": 13778493,
+ "testnet_contract": null,
+ "verified": true,
+ "repo_url": "https://github.com/hashsafedev/hashsafe",
+ "domain": "hashsafe.fun",
+ "chain_id": 99901,
+ "sourcify_url": "https://repo.sourcify.dev/99901/0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6",
+ "deploy_tx": "0xc7e74bc1f3c72f7c8a670f0acd243896ee5de76e94c77c76568be1c76805b26c"
+}

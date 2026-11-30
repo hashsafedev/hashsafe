@@ -3,7 +3,7 @@
 GOAL:    a trencher reads that curves fall and hashes stand, checks what one curve key guards on Elysium, watches the Hashsafe app
          make a key, save it, lock HYPE and withdraw with one signature, sees a copied signature rejected, and types hashsafe.fun.
 OUTPUT:  Remotion (`remotion/`), 1920 x 1080, 30 fps, h264 crf 20 + aac, metadata stripped. `bash remotion/master.sh` →
-         `remotion/out/trailer.mp4` (~1.5 min on the PC) → copied to `marketing/x/trailer.mp4`. 30.1 s, 42,900,577 bytes (42.9 MB).
+         `remotion/out/trailer.mp4` (~1.5 min on the PC) → copied to `marketing/x/trailer.mp4`. 30.1 s, 42,931,270 bytes (42.9 MB).
 TIME:    62 beats at 123.9 bpm (B = 0.4841 s). scenes on beats: hook 0 / checker 8 / make 16 / save 24 / lock 32 / withdraw 40 /
          rejected 48 / payout 50 / end 52.5. the three app scenes open with a 1.5-beat title card. `S` in Trailer.tsx holds the starts.
 LOOK:    black, chrome and white only, the same glass kit as the Lastkey cut (glass.tsx `Glass`, the site's `.fg` recipe). under the
@@ -32,7 +32,8 @@ SHOTS:   b0-8 rumour (owner change 2026-11-30 ~21:30 ist: the RSA rumour is the 
          b48-50 "Rejected." + "reverted: InvalidSignature". the beat drops out.
          b50-52.5 the drop returns: flash, rings lock, the HYPE mark lands, "0.01 HYPE sent to 0x9A18…E6F0."
          b52.5-62 end: the glass mark drops in, the hairline wordmark draws on and turns chrome, hashsafe.fun typed on a glass pill
-                and held ~2.6 s, the real x logo + "tryhashsafe" (no @). no GitHub (repo private), no CA, no netlify url.
+                and held ~2.6 s, the real x logo + "tryhashsafe" (no @) and the github logo + "Open source" (repo public at
+                github.com/hashsafedev/hashsafe, owner 2026-11-30). no CA, no netlify url.
 DATA:    `src/facts.ts`: every address, amount, the live read (with its read time and method) and the real tx hashes (not on screen).
          `src/data.ts` from `gen-data.ts` (run: `node ../../contracts/client/node_modules/tsx/dist/cli.mjs gen-data.ts remotion/src/data.ts`):
          a demo key's 30 chains from a fixed seed (burst + background visuals only), the canary vault id
@@ -57,4 +58,4 @@ SOURCES (every sound and image in the film):
 - music: "Approach" by Ruskerdax, CC0, opengameart.org/content/approach (`src-music/approach-src.mp3`, cut by `bake_bed.py`).
 - click, select, pops, drop: Kenney "Interface Sounds", CC0 (`src-sfx/kenney/License.txt`).
 - impacts, whooshes, riser, glitch: synthesised by `synth_sfx.py` (numpy, seeded).
-- images: Elon's and Polymarket's real profile pictures and post text, quoted as the news; the project's own mark, wordmark and fonts; the x logo; hyperliquid's logo (from the site's own assets) as the HYPE mark.
+- images: Elon's and Polymarket's real profile pictures and post text, quoted as the news; the project's own mark, wordmark and fonts; the x logo; the github mark; hyperliquid's logo (from the site's own assets) as the HYPE mark.

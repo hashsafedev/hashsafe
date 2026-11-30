@@ -1007,7 +1007,7 @@ const End: React.FC<{ t: number }> = ({ t }) => {
   const draw = co(pr(t, a + bt(0.7), 0.75));
   const urlA = a + bt(2.3);
   const url = typed(F.site, t, urlA, 0.055);
-  const logos = eo(pr(t, a + bt(4), 0.3));
+  const logos = (k: number) => eo(pr(t, a + bt(4) + k * 0.06, 0.3));
   const plate = enter(t, urlA - 0.2, 0.3);
   // mark (300) + gap 44 + wordmark (800) centred; both centred on y 400
   const MS = 300, WW = 800, GAP = 44;
@@ -1031,10 +1031,14 @@ const End: React.FC<{ t: number }> = ({ t }) => {
             </div>
           </div>
         </Glass>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 860, display: "flex", justifyContent: "center", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 20, transform: `scale(${logos})` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 860, display: "flex", justifyContent: "center", alignItems: "center", gap: 64 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, transform: `scale(${logos(0)})` }}>
             <Img src={img("x-white.svg")} style={{ height: 58, width: 57 }} />
-            <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 40, color: "#cfcfcf" }}>{F.xHandle}</span>
+            <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 38, color: "#cfcfcf" }}>{F.xHandle}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, transform: `scale(${logos(1)})` }}>
+            <Img src={img("github-white.svg")} style={{ height: 62, width: 62 }} />
+            <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 38, color: "#cfcfcf" }}>Open source</span>
           </div>
         </div>
       </AbsoluteFill>
