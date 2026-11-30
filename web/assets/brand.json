@@ -3,7 +3,7 @@
  "wordmark": "hashsafe",
  "ticker": "HASH",
  "x_handle": "tryhashsafe",
- "ca": null,
+ "ca": "0xcde666213d047cb3726ca83aeb540ba81fbc30fa",
  "contract": "0xc243df27eca9b5b9c8fdf0f2dbbd95614e7ee6a6",
  "contract_block": 13778493,
  "testnet_contract": null,

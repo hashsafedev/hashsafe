@@ -19,6 +19,8 @@ It's live on Elysium mainnet, and it's open source.
 
 hashsafe.fun
 
+CA: 0xcde666213d047cb3726ca83aeb540ba81fbc30fa
+
 ## Dex paid (gif-dex-paid.gif)
 Dex paid.
 

@@ -10,3 +10,4 @@
 - x: https://x.com/tryhashsafe
 - creator fee goes to his launch wallet (Montra default); never touched without his word.
 - after launch: send the CA → brand.json `ca`, rebuild + redeploy site, pack captions.
+- **CA (live 2026-11-30): 0xcde666213d047cb3726ca83aeb540ba81fbc30fa** (HASH / Hashsafe, 1B supply, checked on chain)
