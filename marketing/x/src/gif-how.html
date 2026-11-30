@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:S;src:url(fonts/Satoshi-900.woff2);font-weight:900}
+@font-face{font-family:S;src:url(fonts/Satoshi-700.woff2);font-weight:700}
+@font-face{font-family:S;src:url(fonts/Satoshi-500.woff2);font-weight:500}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono-500.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:675px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1c1c1c,#000 64%);color:#fff;font-family:S;position:relative}
+.k{font:500 22px/1 M;color:#9a9a9a;letter-spacing:.03em}
+.h1{font-weight:900;letter-spacing:-.045em;line-height:1.02}
+.ol{color:transparent;-webkit-text-stroke:2px #fff}
+.sub{font:500 28px/1.3 S;color:#b0b0b0}
+.abs{position:absolute}.c{left:0;right:0;text-align:center}
+</style><style>
+.row{position:absolute;left:70px;right:70px;top:190px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.st b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px solid #fff;font:500 24px M;margin-bottom:26px;background:#000}
+.line{position:absolute;left:98px;right:300px;top:218px;height:2px;background:#333}.line i{display:block;height:100%;background:#fff;width:0}
+</style>
+<p class="abs c k" style="top:84px">How Hashsafe works</p>
+<div class="line"><i id="ln"></i></div><div class="row"><div class="st" id="s0"><b>1</b><p class="h1" style="font-size:36px">Make a key</p><p class="sub" style="font-size:22px;margin-top:12px;line-height:1.35">Built in your browser. It never leaves it.</p></div><div class="st" id="s1"><b>2</b><p class="h1" style="font-size:36px">Save the file</p><p class="sub" style="font-size:22px;margin-top:12px;line-height:1.35">Load it back so the app knows you have it.</p></div><div class="st" id="s2"><b>3</b><p class="h1" style="font-size:36px">Fund the vault</p><p class="sub" style="font-size:22px;margin-top:12px;line-height:1.35">Your wallet sends the HYPE in.</p></div><div class="st" id="s3"><b>4</b><p class="h1" style="font-size:36px">Withdraw</p><p class="sub" style="font-size:22px;margin-top:12px;line-height:1.35">One signature sends it all to the address you name.</p></div></div>
+<div class="abs c" id="w" style="top:500px"><p class="h1" style="font-size:56px">Your wallet pays in.</p><p class="h1 ol" style="font-size:56px;margin-top:4px">Only the key takes out.</p></div>
+<script>
+let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const cl = (x) => Math.min(Math.max(x, 0), 1), ease = (x) => 1 - Math.pow(1 - cl(x), 3), io = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const $ = (q) => document.querySelector(q);
+const HX = '0123456789abcdef', hx = (n) => { let t = ''; for (let i = 0; i < n; i++) t += HX[Math.floor(rnd() * 16)]; return t; };
+const fadeLoop = (p) => p > .9 ? 1 - (p - .9) / .1 : 1;
+
+window.frame = (p) => {
+  const f = fadeLoop(p);
+  $('#ln').style.width = (io(p / .5) * 100) + '%';
+  [0, 1, 2, 3].forEach((i) => { const t = ease((p - .04 - i * .12) / .12); const e = $('#s' + i); e.style.opacity = (.15 + .85 * t) * f; e.style.transform = `translateY(${(1 - t) * 20}px)`; });
+  const w = ease((p - .58) / .14); $('#w').style.opacity = w * f; $('#w').style.transform = `translateY(${(1 - w) * 24}px)`;
+};
+window.frame(0);</script>

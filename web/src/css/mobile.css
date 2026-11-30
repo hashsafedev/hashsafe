@@ -1,0 +1,121 @@
+/* ---------- phones: the mobile pass ----------
+   one file, loaded last on every page. transform + opacity only, so motion stays on the compositor.
+   every reveal is opt-in from js (html.m-js), so nothing hides if js never runs.
+   reduced motion: no reveals, no scroll-driven effects, no float bar slide. */
+
+/* touch basics, any size */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,input,label,[role=tab],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+@media (max-width:760px){
+  :root{--press:cubic-bezier(.2,.8,.2,1)}
+
+  /* press feedback on everything you can tap */
+  .btn,.cta,.ca,.xl,.menu,.ck-go,.tabs button,.rows a,.drop,.foot-cols a,.links a,.toc-btn,.th-dots button{transition:transform .22s var(--press),background-color .2s,color .2s,opacity .2s}
+  .btn:active,.cta:active,.ca:active,.xl:active,.menu:active,.ck-go:active,.tabs button:active,.toc-btn:active{transform:scale(.95)}
+  .rows a:active,.drop:active,.foot-cols a:active,.links a:active{transform:scale(.98);opacity:.85}
+  .btn:hover,.cta:hover{transform:none}
+  .post:active{transform:scale(.985)}
+
+  /* safe areas (notch, home bar) */
+  .nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .foot{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+
+  /* the header always fits: the CA never wraps, the github mark steps aside on narrow phones (it's in the footer) */
+  .ca,.ca b{white-space:nowrap}
+
+  /* readable minimums and real tap targets */
+  .tick span{font-size:13px}
+  .logo{min-height:44px;display:inline-flex;align-items:center}
+  .more,.thread > .fine a,.rows small a{display:inline-block;padding:10px 2px;margin:-10px -2px}
+  .kc-chains{font-size:12.5px}
+
+  /* the menu drops in instead of popping */
+  .nav.open .links{animation:m-menu .34s var(--press) both;transform-origin:top right}
+  .nav.open .links a{animation:m-item .4s var(--press) both}
+  .nav.open .links a:nth-child(2){animation-delay:.04s}.nav.open .links a:nth-child(3){animation-delay:.08s}.nav.open .links a:nth-child(4){animation-delay:.12s}
+
+  /* ---------- the float bar: the nav follows you, hides on the way down, comes back on the way up ---------- */
+  .nav.m-float{position:fixed;top:0;left:0;right:0;z-index:40;height:64px;
+    background:rgb(8 8 9/.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    border-bottom:1px solid rgb(255 255 255/.08);transform:translateY(0);transition:transform .38s var(--press)}
+  .nav.m-float.m-hide{transform:translateY(-110%)}
+  .nav.m-float.open{transform:none}
+  .nav.m-float .ca,.nav.m-float .xl,.nav.m-float .menu{height:40px}
+  .nav.m-float .xl{width:40px}
+  .m-spacer{display:none}
+  .m-spacer.on{display:block}
+
+  /* ---------- how it works: tighter rhythm, no dead air between steps ---------- */
+  .rail{gap:56px;padding-top:48px;padding-bottom:72px}
+  .exposed{padding:72px 0 56px}
+  .feat .ft p{max-width:none}
+
+  /* ---------- the x posts: a swipe deck instead of nine screens of scrolling ---------- */
+  .th-wall{columns:auto;display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    width:100vw;max-width:none;margin:0;padding:6px 11vw 14px;scroll-padding-inline:11vw;scrollbar-width:none;align-items:flex-start;-webkit-overflow-scrolling:touch}
+  .th-wall::-webkit-scrollbar{display:none}
+  .th-wall .post{flex:0 0 78vw;margin:0;scroll-snap-align:center;scroll-snap-stop:always;padding:20px 20px 14px}
+  .th-wall .post .txt{font-size:16.5px}
+  .th-dots{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px auto 0;position:relative;z-index:2}
+  .th-dots .dots{display:flex;gap:6px}
+  .th-dots .dots i{width:6px;height:6px;border-radius:99px;background:rgb(255 255 255/.28);transition:width .35s var(--press),background-color .35s}
+  .th-dots .dots i.on{width:22px;background:#fff}
+  .th-dots button{width:44px;height:44px;border-radius:99px;display:grid;place-items:center;border:1px solid rgb(255 255 255/.16);color:#fff}
+  .th-dots button svg{width:18px;height:18px}
+  .th-dots button:disabled{opacity:.3}
+  .th-dots .ct{font:500 13px/1 var(--mono);color:rgb(255 255 255/.6);min-width:44px;text-align:center}
+
+  /* ---------- docs: the contents list folds into a sticky pill that tracks where you are ---------- */
+  .toc.m-toc{position:sticky;top:10px;z-index:20;padding:0;border:0;overflow:visible;max-height:none;margin:0 -4px;transition:top .38s var(--press)}
+  html.m-navshown .toc.m-toc{top:74px}
+  .toc.m-toc > h2{display:none}
+  .toc-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:999px;
+    background:rgb(14 14 16/.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid rgb(255 255 255/.1);color:#fff;font-size:15px;font-weight:600;text-align:left}
+  .toc-btn .k{font:500 13px/1 var(--mono);color:rgb(255 255 255/.55)}
+  .toc-btn .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toc-btn svg{width:16px;height:16px;transition:transform .3s var(--press)}
+  .toc.m-toc.open .toc-btn svg{transform:rotate(180deg)}
+  .toc.m-toc ol{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;
+    padding:8px 14px;border-radius:22px;background:rgb(14 14 16/.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(255 255 255/.1);
+    opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top center;pointer-events:none;transition:opacity .25s var(--press),transform .3s var(--press)}
+  .toc.m-toc.open ol{opacity:1;transform:none;pointer-events:auto}
+  .toc.m-toc ol a{min-height:46px}
+
+  /* ---------- app: steps wake up when it's their turn ---------- */
+  .step{transition:opacity .45s var(--press),transform .5s var(--press)}
+  .step[aria-disabled=true]{transform:scale(.97)}
+  .step.open:not([aria-disabled=true]){animation:m-wake .6s var(--press)}
+
+  /* ---------- reveals (js adds .rv, then .in when it scrolls into view) ---------- */
+  html.m-js .rv{opacity:0;transform:translate3d(0,26px,0) scale(.985);transition:opacity .7s var(--press),transform .8s var(--press);transition-delay:calc(var(--rd,0) * 70ms)}
+  html.m-js .rv.in{opacity:1;transform:none}
+}
+
+/* scroll-driven on the compositor where the browser supports it (chrome android, safari 26) */
+@supports (animation-timeline:view()){
+  @media (max-width:760px) and (prefers-reduced-motion:no-preference){
+    /* glass cards settle in as they enter */
+    .home .ex-vs .fg,.home .fv .fg,.home .ck-panel,.board .stats > div,.foot-bar{animation:m-settle linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    /* the post in the middle of the deck is full size, the ones beside it lean back */
+    .th-wall .post{animation:m-deck linear both;animation-timeline:view(inline);animation-range:cover}
+  }
+}
+
+@keyframes m-menu{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes m-item{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes m-wake{0%{transform:scale(.97)}55%{transform:scale(1.012)}100%{transform:none}}
+@keyframes m-settle{from{opacity:.35;transform:translate3d(0,34px,0) scale(.94)}to{opacity:1;transform:none}}
+@keyframes m-deck{0%{transform:scale(.9);opacity:.45}40%,60%{transform:none;opacity:1}100%{transform:scale(.9);opacity:.45}}
+
+@media (prefers-reduced-motion:reduce){
+  html.m-js .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .nav.m-float{transition:none}
+  .nav.open .links,.nav.open .links a,.step.open{animation:none}
+}
+@media (min-width:761px){.th-dots{display:none}}
+@media (max-width:380px){.nav .gh{display:none}}
+
+/* hashsafe: the wide wordmark sits smaller on phones so the x logo, cta and menu fit */
+@media (max-width:760px){.logo .wmt{height:19px}}

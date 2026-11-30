@@ -1,0 +1,31 @@
+{
+ "mark": "brand/final/mark-glass-transparent.png",
+ "favicon": "brand/final/favicon-32.png",
+ "font": "web/assets/fonts/Satoshi-900.woff2",
+ "family": "Satoshi",
+ "weights": "900",
+ "bg": "#000000",
+ "surface": "#0f0f0f",
+ "ink": "#ffffff",
+ "muted": "#8e8e8e",
+ "line": "#2a2a2a",
+ "accent": "#ffffff",
+ "accent_hover": "#d9d9d9",
+ "on_accent": "#000000",
+ "accent_text": "#ffffff",
+ "accent_soft": "rgba(255,255,255,.08)",
+ "bar": "#000000",
+ "bar_ink": "#ffffff",
+ "radius": 18,
+ "button_radius": 999,
+ "heading_weight": 900,
+ "cats": {
+  "prelaunch": "#1a1a1a",
+  "article": "#f2f2f2",
+  "launch": "#ffffff",
+  "post launch": "#bdbdbd",
+  "pick": "#6a6a6a",
+  "profile": "#2e2e2e"
+ },
+ "css": "body{background:radial-gradient(ellipse at 50% 0,#1a1a1a,#000 55%) fixed}"
+}

@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><head><!--@head--><title>Docs | Hashsafe</title><meta property="og:title" content="Docs | Hashsafe"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="How Hashsafe works, step by step: the hash-based one-time key, the backup, the deposit, the withdrawal, fees, every address and how to verify it on Elysium."><link rel="stylesheet" href="/css/doc.css"><link rel="stylesheet" href="/css/mobile.css"></head>
+<body><!--@symbols--><div class="page-top"><!--@nav--></div>
+<header class="page-head">
+  <h1>Docs.</h1>
+  <p>How a vault works, what it costs, every address and how to check it yourself.</p>
+</header>
+<div class="doc">
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#what">What it is</a></li>
+      <li><a href="#why">Why now</a></li>
+      <li><a href="#exposure">When your key goes public</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#key">The key</a></li>
+      <li><a href="#open">Opening a vault</a></li>
+      <li><a href="#withdraw">Withdrawing</a></li>
+      <li><a href="#fees">Fees</a></li>
+      <li><a href="#checker">The wallet checker</a></li>
+      <li><a href="#addresses">Addresses</a></li>
+      <li><a href="#verify">Verify it yourself</a></li>
+      <li><a href="#security">Security design</a></li>
+      <li><a href="#good-to-know">Good to know</a></li>
+      <li><a href="#coin">The coin</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#affiliation">Not affiliated</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose">
+    <section id="what">
+      <h2><span class="n">01</span>What it is</h2>
+      <p class="lead">Hashsafe is a vault on Elysium that holds HYPE behind a key made of hashes instead of an elliptic-curve key.</p>
+      <p>A normal Elysium wallet is one ECDSA key pair on the secp256k1 curve, the same kind Ethereum uses. Anyone who can work out the private key from the public key can move everything in that wallet.</p>
+      <p>A Hashsafe vault has no curve key. It is locked by a Winternitz one-time signature, a scheme built only from a hash function (Keccak-256). Hash-based signatures are the most conservative family of post-quantum signatures: their security rests only on the hash.</p>
+    </section>
+
+    <section id="why">
+      <h2><span class="n">02</span>Why now</h2>
+      <p>Three families of keys, three different stories.</p>
+      <ul>
+        <li><b>Curves fall to quantum.</b> Shor's algorithm, run on a large enough quantum computer, recovers a curve private key from its public key. Every Elysium wallet is a curve key.</li>
+        <li><b>Lattices took a hit.</b> Lattices sit behind the new post-quantum standards. A new quantum algorithm paper just took aim at them.</li>
+        <li><b>Hashes still stand.</b> A hash-based signature only needs the hash to hold. That is what a Hashsafe vault is built from.</li>
+      </ul>
+      <p>A vault lets you move HYPE behind a hash key today, on Elysium, with the wallet you already use.</p>
+    </section>
+
+    <section id="exposure">
+      <h2><span class="n">03</span>When your key goes public</h2>
+      <p>Your Elysium address is not your public key. It is the last 20 bytes of the Keccak-256 hash of your public key.</p>
+      <ul>
+        <li><b>Before your first send,</b> no transaction carries your signature. Receiving HYPE or tokens never reveals the key.</li>
+        <li><b>From your first send,</b> the public key can be read from the transaction's signature by anyone, for good. Any address with a nonce above 0 has its public key on chain.</li>
+        <li><b>Signed messages count too.</b> A permit, a gasless order or any signed message that reaches a chain or a public server carries the same signature, so it shows the key even at nonce 0.</li>
+        <li><b>Contracts</b> have no curve key of their own. Whoever controls them usually does.</li>
+      </ul>
+      <p>The checker on the home page reads the nonce: above 0 means the key is on chain for sure.</p>
+    </section>
+
+    <section id="how">
+      <h2><span class="n">04</span>How it works</h2>
+      <ol>
+        <li><b>Make a key</b> on <a href="/app">the app</a>. Your browser makes a random 32-byte seed and derives a one-time hash key from it. Nothing is sent anywhere.</li>
+        <li><b>Back it up.</b> You download the key file and drop it back in. The app checks it matches before it opens the deposit step.</li>
+        <li><b>Deposit.</b> Your wallet (MetaMask, Rabby or any EVM wallet) sends one transaction: <code>deposit(pubkeyHash)</code> on the Hashsafe contract, with your HYPE attached. The contract books the HYPE under your key's pubkey hash.</li>
+        <li><b>Withdraw.</b> Load the key file and name any address. Your key signs one message that binds the tag <code>"hashsafe:close:v1"</code>, the chain id, the contract, your vault and the recipient. Your wallet sends <code>close(pubkeyHash, signature, recipient)</code> and pays the gas.</li>
+        <li><b>The contract checks it.</b> It hashes each of the 30 signature pieces forward along its chain, then compares the Keccak-256 of the 30 chain ends with your pubkey hash. On a match, everything in the vault goes to the recipient in the signed message.</li>
+      </ol>
+    </section>
+
+    <section id="key">
+      <h2><span class="n">05</span>The key</h2>
+      <h3>What's in it</h3>
+      <ul>
+        <li>A 32-byte random seed, made with your browser's <code>crypto.getRandomValues</code>.</li>
+        <li>30 hash chains, each 256 steps long, using Keccak-256 truncated to 28 bytes. Chain <i>i</i> starts at <code>keccak256("hashsafe:sk:v1" || seed || i)</code>, cut to 28 bytes.</li>
+        <li>The public key is the 30 chain ends. Their hash (<code>keccak256</code> of all 30 concatenated) is the pubkey hash. That hash is your vault's id in the contract.</li>
+      </ul>
+      <h3>How it signs</h3>
+      <p>To sign, the key hashes the message, takes the first 28 bytes as 28 digits and adds a 2-digit checksum. For each digit it reveals a point partway down the matching chain. The contract hashes each revealed point the rest of the way and checks the result against your pubkey hash. The signature is 30 pieces of 28 bytes, 840 bytes in all.</p>
+      <p>The checksum is what keeps a signature tied to its message. Lowering any message digit forces a checksum digit up, and that would mean reversing the hash.</p>
+      <h3>One key, one withdrawal</h3>
+      <p>Each signature reveals part of every chain, so a vault key signs exactly one withdrawal. The contract marks the vault as spent the moment it pays out, and the app keeps that one signature and only ever resends it. Next time, the app makes a fresh key in a second.</p>
+      <h3>The key file</h3>
+      <p>Without a password the file is plain JSON with the seed and the pubkey hash. Keep it somewhere only you can reach.</p>
+      <p>You can add a password when you download it. The app then encrypts the whole file in your browser (PBKDF2-SHA256 with 600,000 rounds, then AES-256-GCM) before saving it. A copied file is useless without the password, so store the password with care too.</p>
+      <p>Either way, keep the file offline: on a USB stick or in a password manager.</p>
+    </section>
+
+    <section id="open">
+      <h2><span class="n">06</span>Opening a vault</h2>
+      <ul>
+        <li>One transaction from your wallet: <code>deposit(pubkeyHash)</code> with HYPE attached. The first deposit opens the vault.</li>
+        <li>The app caps a vault at 100 HYPE while it's new. That cap lives in the app only. The contract has none.</li>
+        <li>One key, one vault. The app makes a new key for every vault.</li>
+        <li>Anyone can add more HYPE to an open vault with another <code>deposit</code>. A withdrawal takes everything that's in it.</li>
+      </ul>
+    </section>
+
+    <section id="withdraw">
+      <h2><span class="n">07</span>Withdrawing</h2>
+      <ul>
+        <li>The signed message is <code>keccak256("hashsafe:close:v1" || chain id || contract || pubkey hash || recipient)</code>. It names one recipient, one vault, one contract and one chain, so it can't be redirected or replayed anywhere else.</li>
+        <li>Any wallet can send it and pay the gas. The HYPE always goes to the recipient in the signed message.</li>
+        <li>After the withdrawal the vault is marked spent. Sending the same signature again is refused.</li>
+        <li>If a withdrawal doesn't go through (no gas, network trouble), try again with the same key file in the same browser. The app resends the signature it already made, to the same address.</li>
+        <li>The contract also supports a split: send part to one address and move the rest into a new vault under a new key, with one signature tagged <code>"hashsafe:split:v1"</code>.</li>
+      </ul>
+    </section>
+
+    <section id="fees">
+      <h2><span class="n">08</span>Fees</h2>
+      <ul>
+        <li><b>Vaults are free.</b> The contract has no fee and no treasury. The only fee in Hashsafe is on trades of the coin, <a href="#coin">see the coin</a>.</li>
+        <li><b>Gas:</b> the normal Elysium gas for each transaction, paid in HYPE by your wallet. A withdrawal hashes 30 chains on chain, so it uses more gas than a plain transfer.</li>
+      </ul>
+    </section>
+
+    <section id="checker">
+      <h2><span class="n">09</span>The wallet checker</h2>
+      <p>The box on the home page reads any Elysium address and shows its HYPE, its value in dollars and whether its public key is already on chain. It is read only and needs no wallet connection.</p>
+      <ul>
+        <li>Balance, nonce and code come from the public Elysium RPC (<code>eth_getBalance</code>, <code>eth_getTransactionCount</code>, <code>eth_getCode</code>).</li>
+        <li>The HYPE price is the mid price from Hyperliquid's public info API.</li>
+        <li>A nonce above 0 means the address has sent a transaction, so its public key is on chain. Code at the address means it's a contract.</li>
+        <li>We don't store the addresses you check.</li>
+      </ul>
+    </section>
+
+    <section id="addresses">
+      <h2><span class="n">10</span>Addresses</h2>
+      <div class="addr-list">
+        <p><b>Network</b> <span>Elysium, chain id <span class="mono">99901</span>. Explorer: <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz ↗</a></span></p>
+        <p data-row="contract" hidden><b>Contract</b> <a class="mono" data-link="contract" href="/" target="_blank" rel="noopener"></a></p>
+        <p data-row="verified" hidden><b>Verified source</b> <a data-link="verified" href="/" target="_blank" rel="noopener">The source on the explorer, Contract tab ↗</a></p>
+        <p data-row="sourcify" hidden><b>Sourcify</b> <a data-link="sourcify" href="/" target="_blank" rel="noopener">Exact match with the published source ↗</a></p>
+        <p data-row="deploy" hidden><b>Deployed</b> <a data-link="deploy" href="/" target="_blank" rel="noopener"><span data-block></span> ↗</a></p>
+        <p data-row="testnet" hidden><b>Testnet contract</b> <a class="mono" data-link="testnet" href="/" target="_blank" rel="noopener"></a></p>
+        <p data-row="repo" hidden><b>Source code</b> <a data-link="repo" href="/" target="_blank" rel="noopener">The repository ↗</a></p>
+        <p data-row="ca" hidden><b data-ticker>$HASH</b> <a class="mono" data-link="ca" href="/" target="_blank" rel="noopener"></a></p>
+        <p data-row="x" hidden><b>Project account</b> <a data-link="x" href="/" target="_blank" rel="noopener" aria-label="Hashsafe on X"><img class="xi" src="/assets/brand/x-white.svg" alt="" width="13" height="13"> <span data-handle></span></a></p>
+      </div>
+      <h3>Mainnet runs</h3>
+      <p>Real runs on Elysium mainnet against the live contract.</p>
+      <ul>
+        <li><a href="https://elysium.kinetiq.xyz/tx/0x4443c932bc5eee75a4b155252a44173bb0b1ee8bc85b410f3b800f6e323e4220" target="_blank" rel="noopener">Open a vault with a deposit ↗</a></li>
+        <li><a href="https://elysium.kinetiq.xyz/tx/0x93382ba06d7b58935e23441ec28f2fa13409d5fd39e32651e97f67ba0382fc5b" target="_blank" rel="noopener">Withdraw it with the hash signature ↗</a></li>
+        <li><a href="https://elysium.kinetiq.xyz/tx/0x9314fff4b078f368084c340eefb0da5bdcb5cf0501472322af775b1dd5fdde36" target="_blank" rel="noopener">The same signature sent to a different address: refused by the contract ↗</a></li>
+        <li><a href="https://elysium.kinetiq.xyz/tx/0x069e2783aa88945128c55038a769d413b48018891acb65961d011d9c371a84f8" target="_blank" rel="noopener">The withdrawal sent again after it paid out: refused by the contract ↗</a></li>
+      </ul>
+    </section>
+
+    <section id="verify">
+      <h2><span class="n">11</span>Verify it yourself</h2>
+      <ol>
+        <li><b>Your vault is on chain.</b> Call <code>balanceOf(pubkeyHash)</code> on the contract with your vault's pubkey hash. It returns the HYPE booked to your key.</li>
+        <li><b>Your deposit is on chain.</b> Every deposit emits a <code>Deposited</code> event with the pubkey hash, the sender and the amount. Find it in your transaction on the explorer.</li>
+        <li><b>Nobody holds a curve key for it.</b> The vault is an entry in the contract, keyed by your pubkey hash. The only way to move it is <code>close</code> or <code>split</code> with a valid hash signature.</li>
+        <li><b>The key never leaves your browser.</b> Open your browser's network tab while you make a key and withdraw. The only calls are to <code>/api/rpc</code> with ordinary Elysium read requests, plus your wallet's own transaction. The seed never appears in them.</li>
+        <li><b>Count every vault.</b> Read the contract's <code>Deposited</code>, <code>Closed</code> and <code>Split</code> events with <code>eth_getLogs</code>. The board on the home page does exactly that.</li>
+      </ol>
+    </section>
+
+    <section id="security">
+      <h2><span class="n">12</span>Security design</h2>
+      <p>Hashsafe is a Solidity port of an open-source Winternitz vault design, with these choices built in:</p>
+      <ul>
+        <li><b>A checksum on every signature.</b> A seen signature can't be pushed forward into one for a different recipient.</li>
+        <li><b>Signed messages name everything:</b> a tag, the chain id, the contract, the vault and the recipient. A split also names the amount and the new vault.</li>
+        <li><b>Spent is forever.</b> A closed or split vault can't be paid out again or topped up again.</li>
+        <li><b>No admin.</b> The contract has no owner, no pause and no upgrade path. The only way out is a valid signature from your key.</li>
+        <li><b>State before payout.</b> The vault is marked spent before any HYPE moves, so a recipient contract can't re-enter it.</li>
+      </ul>
+    </section>
+
+    <section id="good-to-know">
+      <h2><span class="n">13</span>Good to know</h2>
+      <ul>
+        <li><b>Your key file is your vault's only key.</b> Keep it offline, on a USB stick or in a password manager. Add a password and a copied file is useless to anyone else.</li>
+        <li><b>One key per vault.</b> Each withdrawal sends everything to the address you name. Next time, open a new vault with a fresh key.</li>
+        <li><b>Vaults hold HYPE.</b> Anyone can add HYPE to an open vault with <code>deposit</code>.</li>
+        <li><b>Your wallet just pays the gas.</b> It needs a little HYPE. The vault's HYPE is released by your hash key alone.</li>
+        <li><b>Hash-based by design.</b> Hash-based signatures are the most conservative family of post-quantum signatures.</li>
+      </ul>
+    </section>
+
+    <section id="coin">
+      <h2><span class="n">14</span>The coin</h2>
+      <p>$HASH is the coin for this idea. It is kept apart from the vaults on purpose: the contract doesn't know the coin exists, and using a vault is free whether you hold it or not.</p>
+      <ul>
+        <li><b>$HASH on Montra, paired with HYPE.</b></li>
+        <li><b>A 3% fee on trades of $HASH.</b> It is the only fee anywhere in Hashsafe, and it funds running and building Hashsafe.</li>
+        <li><b>The vaults take nothing.</b> Opening a vault and withdrawing cost only normal Elysium gas. A vault's HYPE only ever goes to the address you name.</li>
+      </ul>
+    </section>
+
+    <section id="faq">
+      <h2><span class="n">15</span>FAQ</h2>
+      <h3>Which wallet do I need?</h3>
+      <p>Any EVM wallet that can add the Elysium network: MetaMask, Rabby and the like. It sends the deposit and pays the gas for a withdrawal.</p>
+      <h3>Why does a withdrawal need my wallet at all?</h3>
+      <p>Every Elysium transaction is sent by an account that pays the gas. Your wallet pays it. The vault's HYPE is released by the hash signature alone and goes to the address you named.</p>
+      <h3>Can I withdraw to a different address than the one that deposited?</h3>
+      <p>Yes. You name any address when you sign.</p>
+      <h3>What if I close the tab halfway?</h3>
+      <p>Once your vault is open, your HYPE waits there for your key file. If you signed a withdrawal and it didn't go through, retry in the same browser and the app resends the same signature.</p>
+      <h3>Can you freeze or take my HYPE?</h3>
+      <p>No. The contract has no admin function. The only way out is a valid signature from your key.</p>
+    </section>
+
+    <section id="affiliation">
+      <h2><span class="n">16</span>Not affiliated</h2>
+      <p>Hashsafe is built on Elysium and is not affiliated with Hyperliquid, Kinetiq, Montra, MetaMask, Rabby or any other project named on this site.</p>
+    </section>
+  </article>
+</div>
+<!--@footer-->
+<script src="/js/common.js" defer></script>
+<script src="/js/mobile.js" defer></script>
+<script>
+// addresses come from /assets/brand.json; a row only shows once its value is set
+document.addEventListener('brand', (e) => {
+  const b = e.detail, ex = 'https://elysium.kinetiq.xyz';
+  const rows = {
+    contract: b.contract && [ex + '/address/' + b.contract, b.contract],
+    verified: b.contract && b.verified && [ex + '/address/' + b.contract],
+    sourcify: b.contract && b.sourcify_url && [b.sourcify_url],
+    deploy: b.deploy_tx && [ex + '/tx/' + b.deploy_tx],
+    testnet: b.testnet_contract && [b.testnet_explorer ? b.testnet_explorer + '/address/' + b.testnet_contract : '', b.testnet_contract],
+    repo: b.repo_url && [b.repo_url],
+    ca: b.ca && [ex + '/address/' + b.ca, b.ca],
+    x: b.x_handle && ['https://x.com/' + b.x_handle, b.x_handle],
+  };
+  if (b.contract_block) document.querySelectorAll('[data-block]').forEach((n) => { n.textContent = 'Block ' + Number(b.contract_block).toLocaleString('en-US'); });
+  if (b.ticker) document.querySelectorAll('[data-ticker]').forEach((n) => { n.textContent = '$' + b.ticker; });
+  for (const [k, v] of Object.entries(rows)) {
+    if (!v || !v[0]) continue;
+    const row = document.querySelector(`[data-row="${k}"]`), a = row && row.querySelector('[data-link]');
+    if (!row) continue;
+    a.href = v[0];
+    if (v[1] && k !== 'x') a.textContent = v[1];
+    if (k === 'x') row.querySelector('[data-handle]').textContent = v[1];
+    row.hidden = false;
+  }
+});
+</script>
+<script id="toc-spy">
+// the table of contents marks the section you are reading
+(() => {
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.remove('on'));
+    const a = map.get(e.target.id); if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); }
+    links.filter((x) => x !== a).forEach((x) => x.removeAttribute('aria-current'));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
+</body></html>

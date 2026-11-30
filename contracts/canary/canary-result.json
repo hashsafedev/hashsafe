@@ -1,0 +1,32 @@
+{
+ "deposit": {
+  "tx": "0x4443c932bc5eee75a4b155252a44173bb0b1ee8bc85b410f3b800f6e323e4220",
+  "status": "success",
+  "gasUsed": 46520,
+  "simulated": "ok",
+  "block": 13779596
+ },
+ "copiedSigToOtherAddress": {
+  "tx": "0x9314fff4b078f368084c340eefb0da5bdcb5cf0501472322af775b1dd5fdde36",
+  "status": "reverted",
+  "gasUsed": 310658,
+  "simulated": "InvalidSignature",
+  "block": 13779607
+ },
+ "close": {
+  "tx": "0x93382ba06d7b58935e23441ec28f2fa13409d5fd39e32651e97f67ba0382fc5b",
+  "status": "success",
+  "gasUsed": 260489,
+  "simulated": "ok",
+  "block": 13779615
+ },
+ "replayAfterClose": {
+  "tx": "0x069e2783aa88945128c55038a769d413b48018891acb65961d011d9c371a84f8",
+  "status": "reverted",
+  "gasUsed": 38605,
+  "simulated": "VaultSpent",
+  "block": 13779623
+ },
+ "spent": true,
+ "balanceAfter": 0
+}

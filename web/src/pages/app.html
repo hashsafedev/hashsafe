@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--@head-->
+<title>Open a vault | Hashsafe</title><meta property="og:title" content="Open a vault | Hashsafe"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Make a key out of hashes in your browser, back it up, and lock your HYPE behind it on Elysium. Withdraw with one signature.">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/islands/style.css">
+<link rel="stylesheet" href="/css/mobile.css"></head>
+<body class="appbody">
+<!--@symbols-->
+<a class="sr" href="#app">Skip to content</a>
+<div class="page-top">
+  <!--@nav-->
+  <header class="app-head">
+    <div class="ah-copy">
+      <h1>Open a vault</h1>
+      <p>Make a key, save it, lock your HYPE. Your key is made in this browser and stays here.</p>
+      <p class="devtag" data-testnet hidden>Testnet mode: nothing here uses real HYPE.</p>
+    </div>
+    <div class="ah-rings" aria-hidden="true"><div class="ringbase"><i></i><i></i><i></i><i></i></div><div class="island orbit" data-island="orbit"></div></div>
+  </header>
+</div>
+
+<main id="app" class="app wrap">
+  <div class="tabs" role="tablist" aria-label="Open or withdraw">
+    <button role="tab" id="tab-open" aria-controls="open" data-tab="open" aria-selected="true">Open a vault</button>
+    <button role="tab" id="tab-withdraw" aria-controls="withdraw" data-tab="withdraw" aria-selected="false" tabindex="-1">Withdraw</button>
+  </div>
+
+  <section class="panel" data-panel="open" id="open" role="tabpanel" aria-labelledby="tab-open">
+    <ol class="steps">
+      <li class="step fg open" id="s-make">
+        <div class="st-n">1</div>
+        <div class="st-b">
+          <h2>Make your key</h2>
+          <p>A one-time key built from hashes, made right here in your browser, with no curve and no seed phrase.</p>
+          <button class="btn" id="mk-go" type="button">Make my key <i style="--m:url(/assets/icons/key.svg)"></i></button>
+          <p class="out" id="mk-out" aria-live="polite"></p>
+        </div>
+      </li>
+      <li class="step fg" id="s-back" aria-disabled="true">
+        <div class="st-n">2</div>
+        <div class="st-b">
+          <h2>Back it up, then prove it</h2>
+          <p>Download the key file, then drop it back in. The deposit step opens once the backup checks out.</p>
+          <details class="pw"><summary>Add a password (optional)</summary>
+            <p>Locks the file so a stolen copy is useless without it. Only you know it, so keep it with the file.</p>
+            <input id="bk-pw" type="password" autocomplete="new-password" placeholder="Password, 8+ characters" aria-label="Key file password">
+            <input id="bk-pw2" type="password" autocomplete="new-password" placeholder="Same password again" aria-label="Repeat the password">
+          </details>
+          <button class="btn" id="bk-dl" type="button">Download key file <i style="--m:url(/assets/icons/arrow-up.svg);transform:rotate(180deg)"></i></button>
+          <label class="drop" id="bk-drop"><input type="file" accept=".json,application/json" class="sr"><span>Drop the key file here, or tap to choose it</span></label>
+          <p class="note" aria-live="polite"></p>
+        </div>
+      </li>
+      <li class="step fg" id="s-lock" aria-disabled="true">
+        <div class="st-n">3</div>
+        <div class="st-b">
+          <h2>Lock your HYPE</h2>
+          <p>Your wallet sends HYPE into your vault. Up to 100 HYPE per vault while it's new.</p>
+          <div class="row">
+            <button class="btn g fg" type="button" data-connect>Connect your wallet <span class="mono" data-wallet></span></button>
+          </div>
+          <div class="amt"><input id="lk-amt" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" value="1" aria-label="Amount in HYPE"><span>HYPE</span></div>
+          <button class="btn" id="lk-go" type="button">Lock it <i style="--m:url(/assets/icons/lock-simple.svg)"></i></button>
+          <p class="out" id="lk-out" aria-live="polite"></p>
+          <p class="note" aria-live="polite"></p>
+        </div>
+      </li>
+    </ol>
+    <p class="warn">Keep your key file safe: it's the only key to your vault. A password makes a copied file useless to anyone else.</p>
+  </section>
+
+  <section class="panel" data-panel="withdraw" id="withdraw" role="tabpanel" aria-labelledby="tab-withdraw" hidden>
+    <ol class="steps">
+      <li class="step fg open" id="w-key">
+        <div class="st-n">1</div>
+        <div class="st-b">
+          <h2>Load your key file</h2>
+          <p>It stays in this browser. We only read which vault it opens.</p>
+          <input id="wd-pw" class="addr" type="password" autocomplete="current-password" placeholder="Key file password, if you set one" aria-label="Key file password">
+          <label class="drop ready" id="wd-drop"><input type="file" accept=".json,application/json" class="sr"><span>Drop your key file here, or tap to choose it</span></label>
+          <p class="bal" id="wd-bal" aria-live="polite"></p>
+          <p class="note" aria-live="polite"></p>
+        </div>
+      </li>
+      <li class="step fg" id="w-to" aria-disabled="true">
+        <div class="st-n">2</div>
+        <div class="st-b">
+          <h2>Where should it go?</h2>
+          <p>Any Elysium address. Everything inside goes there.</p>
+          <div class="row"><button class="btn g fg" type="button" data-connect>Connect your wallet <span class="mono" data-wallet></span></button></div>
+          <input id="wd-to" name="recipient" class="addr" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Address, 0x…" aria-label="Address to send to">
+          <p class="note" aria-live="polite"></p>
+        </div>
+      </li>
+      <li class="step fg" id="w-go" aria-disabled="true">
+        <div class="st-n">3</div>
+        <div class="st-b">
+          <h2>Sign and withdraw</h2>
+          <p>Your key signs once. Your wallet only pays the gas.</p>
+          <button class="btn" id="wd-go" type="button">Withdraw everything <i style="--m:url(/assets/icons/arrow-up.svg)"></i></button>
+          <p class="out" id="wd-out" aria-live="polite"></p>
+          <p class="note" aria-live="polite"></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="panel closed" id="closed" hidden>
+    <h2>Hashsafe opens on Elysium with the launch.</h2>
+    <p>Here is exactly what you'll do. The full walk-through is on the <a href="/docs">docs page</a>.</p>
+    <ol class="preview">
+      <li class="fg"><b>01</b><h3>Make a key</h3><p>Your browser builds a one-time key out of 30 hash chains. Nothing leaves this page.</p></li>
+      <li class="fg"><b>02</b><h3>Save the key file</h3><p>Download it, then drop it back in. Add a password if you like. The deposit opens once it matches.</p></li>
+      <li class="fg"><b>03</b><h3>Lock your HYPE</h3><p>Your wallet sends HYPE into your vault, which no curve key controls.</p></li>
+      <li class="fg"><b>04</b><h3>Withdraw once</h3><p>Your key signs one message: everything to the address you name.</p></li>
+    </ol>
+  </section>
+</main>
+
+<!--@footer-->
+<script src="/js/common.js" defer></script>
+<script src="/js/mobile.js" defer></script>
+<script src="/js/app.js" defer></script>
+<script type="module" src="/islands/islands.js"></script>
+</body>
+</html>
